@@ -1,6 +1,6 @@
 # Scale Lab
 
-**When do extra API workers stop helping?** Explore this system design question in your browser. Change the traffic, worker count and cache hit rate. Follow the traffic through the diagram and check your prediction against a measured HTTP experiment.
+**When do extra API workers stop helping?** [Open Scale Lab](https://scale.yablokolabs.com) to explore this question in your browser. Change the traffic, worker count and cache hit rate. Follow the traffic through the diagram and check your prediction against a measured HTTP experiment.
 
 ## Run locally
 
@@ -48,24 +48,29 @@ The [benchmark](lib/benchmark.mjs) sends real loopback HTTP requests. Timers rep
 
 ## Development
 
-Run the behavior tests and syntax checks with Node.js.
+Run the JavaScript syntax checks and the Node.js tests. The test files run one at a time to reduce timing noise in the HTTP benchmark.
 
 ```sh
-npm test
 npm run check
+npm test
 ```
 
-Install the browser test dependencies and run Playwright in recorded mode.
+Run the Playwright tests in recorded mode. On a fresh Linux runner, [CI](.github/workflows/checks.yml) adds `--with-deps` to install Chromium's system dependencies.
 
 ```sh
-npm install
+npm ci
 npx playwright install chromium
 npm run test:browser
 ```
 
-To rebuild `public/model.wasm` after changing the model, use Blood 0.0.26 and `wasm-ld`. The build script also checks for a linker bundled with Rust. Set `BLOOD_WASM_LD` to the linker path if needed.
+CI rebuilds `public/model.wasm` and checks that it matches the committed file byte for byte. To reproduce the build on Linux x86-64, use [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26) and the exact `wasm-ld` bundled with Rust 1.88.0.
 
 ```sh
+export PATH="$HOME/.cargo/bin:$HOME/.blood/bin:$PATH"
+rustup toolchain install 1.88.0 --profile minimal --no-self-update
+export BLOOD_WASM_LD="$(rustc +1.88.0 --print target-libdir)/../bin/gcc-ld/wasm-ld"
 npm run build
-npm test
+git diff --exit-code -- public/model.wasm
 ```
+
+When changing the model, review and commit the rebuilt binary with the source.
