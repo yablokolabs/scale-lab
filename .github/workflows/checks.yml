@@ -20,4 +20,24 @@ jobs:
         with:
           node-version: 22
       - run: npm run check
+      - name: Rebuild the browser model and check the committed binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/blood.tar.gz"
+          curl -fsSL --retry 3 https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-linux-x86_64.tar.gz -o "$archive"
+          echo "48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6  $archive" | sha256sum --check
+          mkdir "$RUNNER_TEMP/blood"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/blood"
+          export PATH="$RUNNER_TEMP/blood:$PATH"
+
+          # Different wasm-ld versions can produce different bytes for the same model.
+          rustup toolchain install 1.88.0 --profile minimal --no-self-update
+          export BLOOD_WASM_LD="$(rustc +1.88.0 --print target-libdir)/../bin/gcc-ld/wasm-ld"
+          npm run build
+          git ls-files --error-unmatch public/model.wasm
+          git diff --exit-code -- public/model.wasm || {
+            echo "::error::Rebuild public/model.wasm with npm run build and commit it."
+            exit 1
+          }
       - run: npm test
