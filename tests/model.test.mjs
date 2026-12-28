@@ -11,6 +11,12 @@ before(async () => {
   model.__wasm_call_ctors?.();
 });
 
+test('the browser can call every public function in the Blood manifest', () => {
+  for (const name of ['apiCapacity', 'dbDemand', 'throughput']) {
+    assert.equal(typeof model[name], 'function', 'Missing Blood export: ' + name);
+  }
+});
+
 test('each API worker adds 100 requests per second of capacity', () => {
   assert.equal(model.apiCapacity(1), 100);
   assert.equal(model.apiCapacity(4), 400);
