@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
@@ -31,7 +31,10 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP/blood"
           export PATH="$RUNNER_TEMP/blood:$PATH"
 
-          # Different wasm-ld versions can produce different bytes for the same model.
+          # Pin the bitcode producer and linker together for a reproducible build.
+          export BLOOD_CC=/usr/bin/clang-18
+          export BLOOD_RELEASE_CC="$BLOOD_CC"
+          "$BLOOD_CC" --version
           rustup toolchain install 1.88.0 --profile minimal --no-self-update
           export BLOOD_WASM_LD="$(rustc +1.88.0 --print target-libdir)/../bin/gcc-ld/wasm-ld"
           npm run build

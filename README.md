@@ -63,10 +63,12 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-CI rebuilds `public/model.wasm` and checks that it matches the committed file byte for byte. To reproduce the build on Linux x86-64, use [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26) and the exact `wasm-ld` bundled with Rust 1.88.0.
+CI rebuilds `public/model.wasm` and checks that it matches the committed file byte for byte. To reproduce the build on Ubuntu 24.04 x86-64, use Clang 18, [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26) and the exact `wasm-ld` bundled with Rust 1.88.0.
 
 ```sh
 export PATH="$HOME/.cargo/bin:$HOME/.blood/bin:$PATH"
+export BLOOD_CC=/usr/bin/clang-18
+export BLOOD_RELEASE_CC="$BLOOD_CC"
 rustup toolchain install 1.88.0 --profile minimal --no-self-update
 export BLOOD_WASM_LD="$(rustc +1.88.0 --print target-libdir)/../bin/gcc-ld/wasm-ld"
 npm run build
