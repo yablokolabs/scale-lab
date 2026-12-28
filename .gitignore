@@ -1,1 +1,7 @@
 .worktrees/
+.blood/
+.env*
+node_modules/
+.local/
+test-results/
+playwright-report/

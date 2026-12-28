@@ -1,0 +1,46 @@
+[
+  {
+    "recordedAt": "2026-12-28",
+    "config": {
+      "rps": 150,
+      "workers": 2,
+      "hit": 50
+    },
+    "baseline": {
+      "throughput": 49.3,
+      "p95": 170,
+      "rejected": 395,
+      "total": 600,
+      "dbReads": 205
+    },
+    "tuned": {
+      "throughput": 122.6,
+      "p95": 125,
+      "rejected": 96,
+      "total": 600,
+      "dbReads": 204
+    }
+  },
+  {
+    "recordedAt": "2026-12-28",
+    "config": {
+      "rps": 150,
+      "workers": 2,
+      "hit": 70
+    },
+    "baseline": {
+      "throughput": 49.3,
+      "p95": 171,
+      "rejected": 395,
+      "total": 600,
+      "dbReads": 205
+    },
+    "tuned": {
+      "throughput": 149.1,
+      "p95": 51,
+      "rejected": 0,
+      "total": 600,
+      "dbReads": 180
+    }
+  }
+]

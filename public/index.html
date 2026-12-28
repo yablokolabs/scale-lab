@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en" data-mode="recorded">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="See how traffic, API workers and caching change throughput. Compare your prediction with an HTTP experiment in Sandcovery."
+    />
+    <title>Scale Lab · API scaling simulator</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./app.js" type="module"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="book" viewBox="0 0 24 24">
+        <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+      </symbol>
+      <symbol id="reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l4-9 4 18 3-9h4" /></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" /></symbol>
+      <symbol id="warn" viewBox="0 0 24 24">
+        <path d="M10.4 4a1.8 1.8 0 0 1 3.2 0l8 14a2 2 0 0 1-1.6 3H4a2 2 0 0 1-1.6-3Z" />
+        <path d="M12 9v4m0 4v.1" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="m8 12 3 3 5-6" />
+      </symbol>
+      <symbol id="flow" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        <path d="M14 6h4v4M6 14v4h4" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap bar">
+        <div class="brand"><img src="./mark.svg" alt="" width="34" height="34" />Scale Lab</div>
+        <nav>
+          <button id="guide">
+            <svg><use href="#book" /></svg>How it works
+          </button>
+          <a
+            aria-label="GitHub repository"
+            title="GitHub repository"
+            href="https://github.com/yablokolabs/scale-lab"
+          >
+            <svg viewBox="0 0 24 24" class="github" aria-hidden="true">
+              <path
+                fill="currentColor"
+                stroke="none"
+                d="M12 .8a11.4 11.4 0 0 0-3.6 22.24c.57.1.78-.25.78-.55v-2.14c-3.17.7-3.84-1.35-3.84-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.03-.71.08-.69.08-.69 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.24 3.34.95.1-.74.4-1.24.73-1.53-2.53-.28-5.2-1.26-5.2-5.63 0-1.24.45-2.26 1.18-3.06-.12-.29-.51-1.45.11-3.02 0 0 .96-.31 3.14 1.17a10.86 10.86 0 0 1 5.72 0c2.18-1.48 3.14-1.17 3.14-1.17.62 1.57.23 2.73.11 3.02.74.8 1.18 1.82 1.18 3.06 0 4.38-2.67 5.34-5.21 5.63.41.36.77 1.05.77 2.12v3.14c0 .3.21.66.79.55A11.4 11.4 0 0 0 12 .8Z"
+              />
+            </svg>
+          </a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>API scaling simulator</h1>
+          <p>Adjust the load and see where requests get stuck.</p>
+        </div>
+        <button class="primary" id="experiment" disabled>
+          <svg viewBox="0 0 24 24">
+            <path fill="currentColor" d="M6 4.8q0-2 2-1l12 7q2 1.2 0 2.4l-12 7q-2 1-2-1Z" />
+          </svg>
+          <span>Recorded experiment</span>
+        </button>
+      </div>
+      <p role="alert" id="error" hidden></p>
+      <div class="lab">
+        <form class="controls" id="controls">
+          <div class="row">
+            <h2>Configuration</h2>
+            <button type="reset" class="reset">
+              <svg><use href="#reset" /></svg>Reset
+            </button>
+          </div>
+          <div class="setting">
+            <div class="row"><label for="rps">Incoming traffic</label><output id="rate"></output></div>
+            <input type="range" id="rps" min="10" max="300" step="10" value="150" />
+            <div class="row ends"><span>10 req/s</span><span>300 req/s</span></div>
+          </div>
+          <fieldset class="setting">
+            <legend>API workers</legend>
+            <div class="options">
+              <label><input type="radio" name="workers" value="1" />1</label>
+              <label><input type="radio" name="workers" value="2" checked />2</label>
+              <label><input type="radio" name="workers" value="3" />3</label>
+              <label><input type="radio" name="workers" value="4" />4</label>
+            </div>
+            <p>Each worker handles 100 req/s.</p>
+          </fieldset>
+          <div class="setting">
+            <div class="row"><label for="hit">Cache hit rate</label><output id="percent"></output></div>
+            <input type="range" id="hit" min="0" max="90" step="5" value="50" />
+            <div class="row ends"><span>0%</span><span>90%</span></div>
+          </div>
+        </form>
+        <section class="map" aria-label="Prediction">
+          <div class="row title">
+            <h2>
+              <svg><use href="#flow" /></svg>Request flow
+            </h2>
+            <span class="status">Live prediction</span>
+          </div>
+          <div class="pipeline">
+            <div class="stage blue">
+              <img src="./clients.svg" alt="" />
+              <h3>Clients</h3>
+              <small id="incoming"></small>
+            </div>
+            <div class="stage purple">
+              <img src="./workers.svg" alt="" />
+              <h3>API workers</h3>
+              <small id="api"></small>
+            </div>
+            <div class="stage mint">
+              <img src="./cache.svg" alt="" />
+              <h3>Cache</h3>
+              <small id="hits"></small>
+            </div>
+            <div class="stage gold">
+              <img src="./database.svg" alt="" />
+              <h3>Database</h3>
+              <small id="reads"></small>
+            </div>
+          </div>
+          <div class="metrics" aria-live="polite">
+            <div>
+              <span
+                ><svg><use href="#pulse" /></svg>Throughput</span
+              ><strong id="throughput">…</strong> req/s
+            </div>
+            <div>
+              <span
+                ><svg><use href="#close" /></svg>Rejected</span
+              ><strong id="rejected">…</strong> req/s
+            </div>
+            <div>
+              <span
+                ><svg><use href="#warn" /></svg>Bottleneck</span
+              ><strong id="bottleneck">…</strong>
+            </div>
+          </div>
+        </section>
+      </div>
+      <aside id="tip" hidden>
+        <div class="badge">
+          <svg><use href="#warn" /></svg>
+        </div>
+        <div>
+          <h2 id="diagnosis"></h2>
+          <p id="advice"></p>
+        </div>
+        <button id="apply">
+          <span></span><svg><use href="#arrow" /></svg>
+        </button>
+      </aside>
+      <footer>
+        Modelled in <a href="https://blood-lang.org/">Blood</a><i></i>Experiments on
+        <a href="https://www.sandcovery.com/">Sandcovery</a>
+      </footer>
+    </main>
+
+    <dialog id="help" aria-labelledby="about">
+      <button class="dismiss" aria-label="Close">
+        <svg><use href="#close" /></svg>
+      </button>
+      <h2 id="about">How it works</h2>
+      <p>
+        Find the smallest change that lets every request through. Start by adding one worker. Then try
+        raising the cache hit rate.
+      </p>
+      <h3>1. API workers</h3>
+      <p>
+        One worker needs 10 ms per request. It can accept 100 requests per second (req/s). It releases
+        the slot before the database read.
+      </p>
+      <h3>2. Cache</h3>
+      <p>Hits finish immediately after the API step. Only misses need a database read.</p>
+      <h3>3. Database</h3>
+      <p>
+        Two slots each take 40 ms per read. Together they serve 50 reads per second. The diagram shows
+        demand against capacity.
+      </p>
+      <h3>Prediction and experiment</h3>
+      <p>
+        Blood predicts steady traffic. The Sandcovery experiment uses real HTTP requests with timed
+        service steps. Each stage can queue four requests before it rejects new arrivals. Timing and
+        queues explain why measurements vary.
+      </p>
+    </dialog>
+    <dialog id="results" aria-labelledby="comparison">
+      <button class="dismiss" aria-label="Close">
+        <svg><use href="#close" /></svg>
+      </button>
+      <h2 id="comparison">Sandcovery experiment</h2>
+      <p id="progress" role="status"></p>
+      <div id="report" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>Measure</th>
+              <th>Baseline</th>
+              <th>Adjusted</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p id="takeaway"></p>
+        <p class="note">
+          Each test sends HTTP requests for four seconds. The API and database use fixed delays. p95 is
+          the time within which 95% of successful requests finish.
+        </p>
+        <details id="instructions">
+          <summary>Run your own settings</summary>
+          <p>
+            Start the
+            <a href="https://github.com/yablokolabs/scale-lab#run-locally">local server</a> with your
+            Sandcovery key. The experiment button will run the settings you choose.
+          </p>
+        </details>
+      </div>
+    </dialog>
+  </body>
+</html>

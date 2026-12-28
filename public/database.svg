@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140">
+ <defs>
+  <linearGradient id="side"><stop stop-color="#b35323"/><stop offset=".16" stop-color="#f99037"/><stop offset=".4" stop-color="#ffad5a"/><stop offset=".75" stop-color="#e36c2c"/><stop offset="1" stop-color="#9a391e"/></linearGradient>
+  <linearGradient id="top" x2=".3" y2="1"><stop stop-color="#ffe5b7"/><stop offset="1" stop-color="#ff9a41"/></linearGradient>
+  <g id="disk">
+   <path d="M22 32v24a48 20 0 0 0 96 0V32Z" fill="url(#side)" stroke="#ffab60" stroke-width="1.2"/>
+   <ellipse cx="70" cy="32" rx="48" ry="20" fill="url(#top)" stroke="#ffdc95" stroke-width="1.5"/>
+   <path d="M29 49q9 9 30 11" stroke="#ffe5a5" opacity=".8" stroke-width="2.7" fill="none" stroke-linecap="round"/>
+   <g fill="#fff7cf"><circle cx="102" cy="58" r="2.4"/><circle cx="110" cy="54" r="2.4"/></g>
+  </g>
+ </defs>
+ <use href="#disk" y="52"/><use href="#disk" y="26"/><use href="#disk"/>
+ <ellipse cx="70" cy="32" rx="36" ry="13" fill="none" stroke="#fff0cd" opacity=".6"/>
+ <ellipse cx="70" cy="32" rx="14" ry="5.5" fill="#ffb159" stroke="#ffe5a9"/>
+</svg>

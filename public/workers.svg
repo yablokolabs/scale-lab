@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140">
+ <defs>
+  <linearGradient id="front" x2=".8" y2=".5"><stop stop-color="#7157fc"/><stop offset="1" stop-color="#3c3096"/></linearGradient>
+  <linearGradient id="side"><stop stop-color="#4033ad"/><stop offset="1" stop-color="#221d6d"/></linearGradient>
+  <linearGradient id="top" x2=".5" y2="1"><stop stop-color="#dbccff"/><stop offset=".55" stop-color="#a199ff"/><stop offset="1" stop-color="#6754ff"/></linearGradient>
+  <g id="unit" stroke-linejoin="round">
+   <path d="m17 30 53 25v20L17 50Z" fill="url(#front)" stroke="#9787ff"/>
+   <path d="m70 55 53-25v20L70 75Z" fill="url(#side)" stroke="#7e70f5"/>
+   <path d="M17 30 70 5l53 25-53 25Z" fill="url(#top)" stroke="#ded8ff"/>
+   <path d="m23 39 41 19v9L23 48Z" fill="#1c1556"/>
+   <path d="m28 45 17 8" stroke="#8672ff" stroke-width="2.7" stroke-linecap="round"/>
+   <g fill="#74fff7"><circle cx="54" cy="57" r="1.7"/><circle cx="60" cy="60" r="1.7"/></g>
+   <path stroke="#6d5edc" stroke-width="2" d="M78 56v10m5-12v10m5-13v10m5-12v10m5-13v10m5-12v10m5-13v10m5-12v10"/>
+  </g>
+ </defs>
+ <use href="#unit" y="54"/><use href="#unit" y="29"/><use href="#unit" y="4"/>
+ <g transform="matrix(1 .48 -1 .48 70 12)" fill="none" stroke="#fafaff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="m14 15-8 8 8 8m18-16 8 8-8 8m-6-20-6 24"/>
+ </g>
+</svg>

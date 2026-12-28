@@ -1,0 +1,20 @@
+namespace model
+
+// Each API worker spends 10 ms on a request, then releases its slot before I/O.
+@export("apiCapacity")
+pub fn api_capacity(workers: u32) -> u32 {
+    workers * 100
+}
+
+@export("dbDemand")
+pub fn db_demand(rps: u32, workers: u32, hit: u32) -> f64 {
+    (std.num.min(rps, api_capacity(workers)) * (100 - hit)).to_f64() / 100.0
+}
+
+@export("throughput")
+pub fn throughput(rps: u32, workers: u32, hit: u32) -> f64 {
+    let accepted = std.num.min(rps, api_capacity(workers))
+    let hits = (accepted * hit).to_f64() / 100.0
+    // Two 40 ms database slots serve at most 50 misses per second.
+    std.num.min(accepted.to_f64(), hits + 50.0)
+}
