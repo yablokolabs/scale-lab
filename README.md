@@ -55,6 +55,8 @@ npm run check
 npm test
 ```
 
+GitHub Actions can use a [Sandcovery 2x4 runner](https://www.sandcovery.com/docs/ci) for `npm test` on pushes to `release`. Set the repository variable `SANDCOVERY_CI=true` only after activating Pro or Team and linking the Sandcovery CI app with access to this repository. CI needs no Sandcovery API key. Pull requests, browser tests and pinned build checks always use GitHub-hosted runners.
+
 Run the Playwright tests in recorded mode. On a fresh Linux runner, [CI](.github/workflows/checks.yml) adds `--with-deps` to install Chromium's system dependencies.
 
 ```sh
