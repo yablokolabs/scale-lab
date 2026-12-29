@@ -43,6 +43,21 @@ jobs:
             echo "::error::Rebuild public/model.wasm with npm run build and commit it."
             exit 1
           }
+      - name: Run Node tests on GitHub
+        if: github.event_name != 'push' || vars.SANDCOVERY_CI != 'true'
+        run: npm test
+
+  sandcovery:
+    if: github.event_name == 'push' && vars.SANDCOVERY_CI == 'true'
+    runs-on: sandcovery/2x4
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
       - run: npm test
 
   browser:

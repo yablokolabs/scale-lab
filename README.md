@@ -2,6 +2,8 @@
 
 **When do extra API workers stop helping?** [Open Scale Lab](https://scale.yablokolabs.com) to explore this question in your browser. Change the traffic, worker count and cache hit rate. Follow the traffic through the diagram and check your prediction against a measured HTTP experiment.
 
+[This project is sponsored by Sandcovery.](https://www.sandcovery.com/)
+
 ## Run locally
 
 From the repository root, start the server with Node.js (tested on 22.23.5).
@@ -54,6 +56,8 @@ Run the JavaScript syntax checks and the Node.js tests. The test files run one a
 npm run check
 npm test
 ```
+
+GitHub Actions can use a [Sandcovery 2x4 runner](https://www.sandcovery.com/docs/ci) for `npm test` on pushes to `release`. Set the repository variable `SANDCOVERY_CI=true` only after activating Pro or Team and linking the Sandcovery CI app with access to this repository. CI needs no Sandcovery API key. Pull requests, browser tests and pinned build checks always use GitHub-hosted runners.
 
 Run the Playwright tests in recorded mode. On a fresh Linux runner, [CI](.github/workflows/checks.yml) adds `--with-deps` to install Chromium's system dependencies.
 
