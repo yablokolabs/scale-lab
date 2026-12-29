@@ -2,6 +2,8 @@
 
 **When do extra API workers stop helping?** [Open Scale Lab](https://scale.yablokolabs.com) to explore this question in your browser. Change the traffic, worker count and cache hit rate. Follow the traffic through the diagram and check your prediction against a measured HTTP experiment.
 
+[This project is sponsored by Sandcovery.](https://www.sandcovery.com/)
+
 ## Run locally
 
 From the repository root, start the server with Node.js (tested on 22.23.5).
