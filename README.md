@@ -78,3 +78,7 @@ git diff --exit-code -- public/model.wasm
 ```
 
 When changing the model, review and commit the rebuilt binary with the source.
+
+## License
+
+[MIT License](./LICENSE) · Copyright © 2026 Yabloko Labs.
